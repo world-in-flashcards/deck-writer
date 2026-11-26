@@ -166,6 +166,57 @@ console.log(JSON.stringify([
     assert "!(other && drawnOver(el))" in CLICK_BACK_SCRIPT and "if (drawnOver(targets[i])) continue;" in CLICK_BACK_SCRIPT
 
 
+def test_a_tap_on_land_highlights_the_whole_card_and_a_ring_or_mark_alone():
+    """The front highlights what the back fills: a tap on one island of an archipelago highlights every land element
+    with that card's code (Fiji's 41 on its M49 map), never its ring or mark; a tapped ring or mark stays the one
+    element, so the highlight never tells the own mark from another's; the next tap clears the whole previous set."""
+    import re
+    import shutil
+    import subprocess
+
+    import pytest
+
+    from wif_deck.region import CLICK_BACK_SCRIPT, CLICK_FRONT_SCRIPT
+
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not installed")
+    js = _js_function(CLICK_FRONT_SCRIPT, "pickedSet") + r"""
+function el(id, cls, code) { return { id: id, cls: cls, code: code, getAttribute: function (a) {
+  return a === 'class' ? this.cls : a === 'data-code' ? this.code : null; } }; }
+var map = [el('fj1', 'rg', 'FJI'), el('fj2', 'rg', 'FJI'), el('fj3', '', 'FJI'), el('fjr', 'rh', 'FJI'),
+           el('fjm', 'mk', 'FJI'), el('to1', 'rg', 'TON'), el('to2', 'rg picked', 'TON'), el('sea', 'sea', null)];
+// The selector the script asks for, matched as a browser would: an exact data-code and each :not(.class) word.
+var svg = { querySelectorAll: function (sel) {
+  var m = /^\[data-code="([^"]*)"\]((?::not\(\.[\w-]+\))*)$/.exec(sel);
+  if (!m) throw new Error('unexpected selector ' + sel);
+  var not = (m[2].match(/\.[\w-]+/g) || []).map(function (s) { return s.slice(1); });
+  return map.filter(function (e) {
+    var words = (e.cls || '').split(/\s+/);
+    return e.code === m[1] && not.every(function (n) { return words.indexOf(n) < 0; });
+  });
+} };
+function ids(list) { return list.map(function (e) { return e.id; }); }
+console.log(JSON.stringify([
+  ids(pickedSet(svg, map[1])),     // one island of Fiji tapped: all its land, no ring, no mark
+  ids(pickedSet(svg, map[3])),     // Fiji's ring tapped: the ring alone
+  ids(pickedSet(svg, map[4])),     // a speck's mark tapped: the mark alone
+  ids(pickedSet(svg, map[5])),     // Tonga: its land, one part still carrying an earlier tap's `picked`
+  ids(pickedSet(svg, null)),       // the sea: nothing
+]));
+"""
+    out = subprocess.run([node, "-e", js], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [["fj1", "fj2", "fj3"], ["fjr"], ["fjm"], ["to1", "to2"], []]
+    # The click handler clears the whole previous set before it marks the next, from what resolveTap shows.
+    handler = CLICK_FRONT_SCRIPT.split("svg.addEventListener('click'", 1)[1]
+    assert re.search(r"picked\.forEach\(function \(e\) \{ e\.classList\.remove\('picked'\); \}\);\s*"
+                     r"picked = pickedSet\(svg, got\.shown\);\s*"
+                     r"picked\.forEach\(function \(e\) \{ e\.classList\.add\('picked'\); \}\);", handler)
+    assert "picked = []" in CLICK_FRONT_SCRIPT
+    # The back fills the same card: every element with its code.
+    assert "svg.querySelectorAll('[data-code=\"' + code + '\"]')" in CLICK_BACK_SCRIPT
+
+
 def test_a_region_under_24_px_is_its_whole_land_without_its_ring():
     """"A region under 24 px" is the card's whole drawn land, all its parts together; its ring and mark do not
     count. Measured element by element, rings included, the Ionian Islands (GR-F: islands of about 10 px over 85 px) took the fingertip on the mainland beside them and Hong

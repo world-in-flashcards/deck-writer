@@ -531,8 +531,18 @@ CLICK_FRONT_SCRIPT = "<script>\n(function () {" + _CLICK_READ + r"""
     var el = own || land || ownRing || ring;
     return { el: el, shown: inMark || el };
   }
+  // What a tap highlights: a ring or mark tapped stays the one element (above); land tapped highlights every land
+  // element carrying its card's code, all its parts together, as the back fills the card - one island of an
+  // archipelago highlighted alone would read as the answer, and a second tap would move it to the next island.
+  function pickedSet(svg, shown) {
+    if (!shown) return [];
+    var k = ' ' + (shown.getAttribute('class') || '') + ' ';
+    if (k.indexOf(' rh ') >= 0 || k.indexOf(' mk ') >= 0) return [shown];
+    var c = shown.getAttribute('data-code');
+    return Array.prototype.slice.call(svg.querySelectorAll('[data-code="' + c + '"]:not(.rh):not(.mk)'));
+  }
   load(function (svg, how) {
-    var NS = 'http://www.w3.org/2000/svg', mark = null, picked = null;
+    var NS = 'http://www.w3.org/2000/svg', mark = null, picked = [];
     log('map read by ' + how);
     svg.addEventListener('click', function (ev) {
       ev.preventDefault();
@@ -545,9 +555,9 @@ CLICK_FRONT_SCRIPT = "<script>\n(function () {" + _CLICK_READ + r"""
       var under = document.elementsFromPoint ? document.elementsFromPoint(ev.clientX, ev.clientY) : [ev.target];
       var got = resolveTap(under, code), el = got.el;
       var hit = el ? el.getAttribute('data-code') : null;
-      if (picked) picked.classList.remove('picked');
-      picked = got.shown;
-      if (picked) picked.classList.add('picked');
+      picked.forEach(function (e) { e.classList.remove('picked'); });
+      picked = pickedSet(svg, got.shown);
+      picked.forEach(function (e) { e.classList.add('picked'); });
       if (!mark) { mark = document.createElementNS(NS, 'circle'); mark.setAttribute('class', 'tap'); svg.appendChild(mark); }
       mark.setAttribute('cx', p.x); mark.setAttribute('cy', p.y); mark.setAttribute('r', 6 / ctm.a);
       store.set(JSON.stringify({ x: p.x, y: p.y, scale: ctm.a, tapped: hit || null,
