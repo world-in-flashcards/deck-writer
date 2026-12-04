@@ -108,6 +108,15 @@ FIELD_NAMES = [
     # The place's area in km2 as its map draws it (inland water counted as land where its boundary dataset counts it),
     # measured in an equal-area projection. On no card template.
     "area",
+    # Why each picture looks as it does: a short explanation per flag and emblem slot, shown only on the answer side
+    # of that picture's own card, under the answer. It fires no card.
+    "flagMeaning1",
+    "flagMeaning2",
+    "flagMeaning3",
+    "flagMeaning4",
+    "flagMeaning5",
+    "emblemMeaning1",
+    "emblemMeaning2",
 ]
 
 # The suffix that turns an image field into the field holding its unmasked twin.
@@ -159,6 +168,8 @@ hr#answer { margin: 1em 0; border: none; border-top: 1px solid #ddd; }
   background: radial-gradient(circle closest-side, #0b3fa8 2.2px, #fff 2.6px 4px, #0b3fa8 4.4px 6.3px, #fff 6.7px);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6); }
 .mem { font-size: 15px; font-style: italic; color: #555; margin-top: 0.4em; }
+.why { font-size: 15px; line-height: 1.35; color: #333; margin: 0.7em auto 0; max-width: 30em; padding-top: 0.5em;
+  border-top: 1px solid #ddd; }
 .hint { font-size: 15px; margin-top: 0.6em; }
 .hint a { color: #777; text-decoration: none; border-bottom: 1px dotted #999; }
 .xlink { margin-top: 0.8em; }
@@ -180,6 +191,7 @@ details.src summary { cursor: pointer; }
 .nightMode .native, .night_mode .native { color: #cfcfcf; }
 .nightMode .meta, .night_mode .meta, .nightMode .ipa, .night_mode .ipa { color: #a8a8a8; }
 .nightMode .mem, .night_mode .mem { color: #c4c4c4; }
+.nightMode .why, .night_mode .why { color: #d0d0d0; border-top-color: #444; }
 /* Links in the folds keep their contrast on the dark card (the inspection of 2026-11-22: about 1.5:1 where a client
    leaves the default blue). */
 .nightMode a, .night_mode a { color: #8ab4f8; }
@@ -701,7 +713,14 @@ def _picture_answer(field: str, caption: str) -> str:
     """
     return ('<div class="pback">' + _unmasked(field) + "</div>\n"
             + f'{{{{#{caption}}}}}<div class="meta {NO_LEVEL}">{{{{{caption}}}}}</div>{{{{/{caption}}}}}\n'
-            + _PLACE_ANSWER + "\n" + MAP_XLINK + _more(map_shown=True) + SOURCES)
+            + _PLACE_ANSWER + "\n" + _meaning(field) + MAP_XLINK + _more(map_shown=True) + SOURCES)
+
+
+def _meaning(field: str) -> str:
+    """Why the card's picture looks as it does, under the answer: `flag2` reads `flagMeaning2`. A section on the
+    field, so a back whose field is empty renders byte for byte as before."""
+    name = f"{field[:-1]}Meaning{field[-1]}"
+    return f'{{{{#{name}}}}}<div class="why">{{{{{name}}}}}</div>\n{{{{/{name}}}}}'
 
 
 def _unmasked(field: str) -> str:
