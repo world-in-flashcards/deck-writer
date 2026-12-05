@@ -162,6 +162,7 @@ CSS = """
 .meta { font-size: 15px; color: #777; margin-top: 0.6em; }
 .ipa { font-size: 17px; color: #666; }
 .domain { font-size: 34px; }
+.currency { font-size: 28px; }
 hr#answer { margin: 1em 0; border: none; border-top: 1px solid #ddd; }
 .capmap { position: relative; display: inline-block; max-width: 96%; line-height: 0; margin-top: 0.6em; }
 .card .capmap img { display: block; max-width: 100%; max-height: 62vh; }
@@ -864,6 +865,18 @@ def _templates() -> list[dict[str, str]]:
             "name": "place -> domain",
             "qfmt": _prompt("ccTld", "Internet domain of:", PLACE_NAMED),
             "afmt": ("{{FrontSide}}" + PLACE_COUNTRY + '\n<hr id=answer>\n<div class="domain">{{ccTld}}</div>'
+                     + '\n{{#mem}}<div class="mem">{{mem}}</div>{{/mem}}'
+                     + _more() + SOURCES),
+        }
+    )
+
+    # The currency, asked from the place, appended as ord 14 so no existing card's ord moves; one way only, as a
+    # currency is often shared (the euro by 36 countries and territories). Named and answered as `place -> domain`.
+    templates.append(
+        {
+            "name": "place -> currency",
+            "qfmt": _prompt("currency", "Currency of:", PLACE_NAMED),
+            "afmt": ("{{FrontSide}}" + PLACE_COUNTRY + '\n<hr id=answer>\n<div class="currency">{{currency}}</div>'
                      + '\n{{#mem}}<div class="mem">{{mem}}</div>{{/mem}}'
                      + _more() + SOURCES),
         }

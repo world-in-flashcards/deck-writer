@@ -328,3 +328,17 @@ def test_the_domain_cards_are_ords_12_and_13_on_cctld_both_ways():
     assert asks_domain["afmt"].index("<hr id=answer>") < asks_domain["afmt"].index('<div class="domain">{{ccTld}}</div>')
     # Its back leaves out the place's note, which is about the place, not its domain (2026-12-06).
     assert "{{note}}" not in asks_domain["afmt"] and "{{note}}" in asks_place["afmt"]
+
+
+def test_the_currency_card_is_ord_14_on_currency_one_way():
+    from wif_deck.region import NATIVE_SAME_SCRIPT, PLACE_NAMED, build_model
+
+    t = build_model().templates[14]
+    assert t["name"] == "place -> currency"
+    assert t["qfmt"].startswith("{{#currency}}") and t["qfmt"].removesuffix(NATIVE_SAME_SCRIPT).endswith("{{/currency}}")
+    assert PLACE_NAMED in t["qfmt"] and "{{currency}}" not in t["qfmt"]
+    assert t["afmt"].index("<hr id=answer>") < t["afmt"].index('<div class="currency">{{currency}}</div>')
+    # Like `place -> domain`, no note: it is about the place, not its currency (2026-12-06).
+    assert "{{note}}" not in t["afmt"]
+    # One way only: no card asks with the currency.
+    assert not any("{{currency}}" in x["qfmt"] for x in build_model().templates)

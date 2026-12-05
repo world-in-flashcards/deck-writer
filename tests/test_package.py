@@ -67,7 +67,8 @@ def test_the_region_cards_in_their_ord_order():
     names = [t["name"] for t in build_model().templates]
     assert names == ["flag1 -> place", "flag2 -> place", "flag3 -> place", "emblem1 -> place", "emblem2 -> place",
                      "map -> place", "capital -> place", "place -> capital", "place -> flag", "place -> map",
-                     "flag4 -> place", "flag5 -> place", "domain -> place", "place -> domain"]
+                     "flag4 -> place", "flag5 -> place", "domain -> place", "place -> domain",
+                     "place -> currency"]
 
 
 # --- the writer ---------------------------------------------------------------------------------------------------
