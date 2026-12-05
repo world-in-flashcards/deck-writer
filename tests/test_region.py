@@ -307,3 +307,24 @@ def test_a_native_line_spelled_like_the_english_is_hidden_by_script():
             if 'class="native"' in html:
                 assert html.endswith(NATIVE_SAME_SCRIPT)
     assert "{{" not in NATIVE_SAME_SCRIPT
+
+
+# --- the internet domain cards of 2026-12-05 -------------------------------------------------------------------------
+
+
+def test_the_domain_cards_are_ords_12_and_13_on_cctld_both_ways():
+    from wif_deck.region import MAP_XLINK, NATIVE_SAME_SCRIPT, PLACE_NAMED, build_model
+
+    templates = build_model().templates
+    asks_place, asks_domain = templates[12], templates[13]
+    assert (asks_place["name"], asks_domain["name"]) == ("domain -> place", "place -> domain")
+    for t in (asks_place, asks_domain):
+        assert t["qfmt"].startswith("{{#ccTld}}") and t["qfmt"].removesuffix(NATIVE_SAME_SCRIPT).endswith("{{/ccTld}}")
+    # The domain asks for the place, whose name is only on the back, with the map under it.
+    assert "{{ccTld}}" in asks_place["qfmt"] and "{{placeEng}}" not in asks_place["qfmt"]
+    assert MAP_XLINK in asks_place["afmt"]
+    # The place asks for the domain, which is only on the back - the fold too names it, so it is a back only.
+    assert PLACE_NAMED in asks_domain["qfmt"] and "{{ccTld}}" not in asks_domain["qfmt"]
+    assert asks_domain["afmt"].index("<hr id=answer>") < asks_domain["afmt"].index('<div class="domain">{{ccTld}}</div>')
+    # Its back leaves out the place's note, which is about the place, not its domain (2026-12-06).
+    assert "{{note}}" not in asks_domain["afmt"] and "{{note}}" in asks_place["afmt"]

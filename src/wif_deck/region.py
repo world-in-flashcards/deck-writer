@@ -161,6 +161,7 @@ CSS = """
 .native { font-size: 26px; color: #444; }
 .meta { font-size: 15px; color: #777; margin-top: 0.6em; }
 .ipa { font-size: 17px; color: #666; }
+.domain { font-size: 34px; }
 hr#answer { margin: 1em 0; border: none; border-top: 1px solid #ddd; }
 .capmap { position: relative; display: inline-block; max-width: 96%; line-height: 0; margin-top: 0.6em; }
 .card .capmap img { display: block; max-width: 100%; max-height: 62vh; }
@@ -847,6 +848,26 @@ def _templates() -> list[dict[str, str]]:
                 "afmt": _picture_answer(f"flag{i}", f"descFlag{i}"),
             }
         )
+
+    # The internet domain both ways, appended as ords 12 and 13 so no existing card's ord moves. The domain asks for
+    # the place, with the usual place answer and the map under it; the place asks for the domain, named as
+    # `place -> capital` names it, and its back leaves out `note`, which is about the place, not its domain.
+    templates.append(
+        {
+            "name": "domain -> place",
+            "qfmt": _prompt("ccTld", "Whose internet domain?", '<div class="domain">{{ccTld}}</div>\n' + COUNTRY_HINT),
+            "afmt": _ANSWER_PLACE + "\n" + MAP_XLINK + _more(map_shown=True) + SOURCES,
+        }
+    )
+    templates.append(
+        {
+            "name": "place -> domain",
+            "qfmt": _prompt("ccTld", "Internet domain of:", PLACE_NAMED),
+            "afmt": ("{{FrontSide}}" + PLACE_COUNTRY + '\n<hr id=answer>\n<div class="domain">{{ccTld}}</div>'
+                     + '\n{{#mem}}<div class="mem">{{mem}}</div>{{/mem}}'
+                     + _more() + SOURCES),
+        }
+    )
 
     for template in templates:
         for side in ("qfmt", "afmt"):
