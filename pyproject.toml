@@ -1,6 +1,6 @@
 [project]
 name = "wif-deck-writer"
-version = "0.4.0"
+version = "0.5.0"
 description = "The World in Flashcards note types and Anki .apkg writer."
 readme = "README.md"
 license = "MIT"

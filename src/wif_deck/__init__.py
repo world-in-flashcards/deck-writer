@@ -7,7 +7,7 @@
 from .package import (DEFAULT_DECK_ID, DEFAULT_DECK_NAME, FIXED_TIMESTAMP, PARENT_DECK_ID, PARENT_DECK_NAME, Deck,
                       Note, NoteType, deck_id_for, write_package)
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = ["DEFAULT_DECK_ID", "DEFAULT_DECK_NAME", "FIXED_TIMESTAMP", "PARENT_DECK_ID", "PARENT_DECK_NAME", "Deck",
            "Note", "NoteType", "deck_id_for", "write_package"]

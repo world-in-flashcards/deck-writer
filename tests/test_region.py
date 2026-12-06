@@ -337,8 +337,24 @@ def test_the_currency_card_is_ord_14_on_currency_one_way():
     assert t["name"] == "place -> currency"
     assert t["qfmt"].startswith("{{#currency}}") and t["qfmt"].removesuffix(NATIVE_SAME_SCRIPT).endswith("{{/currency}}")
     assert PLACE_NAMED in t["qfmt"] and "{{currency}}" not in t["qfmt"]
-    assert t["afmt"].index("<hr id=answer>") < t["afmt"].index('<div class="currency">{{currency}}</div>')
+    assert t["afmt"].index("<hr id=answer>") < t["afmt"].index('<div class="currency">')
     # Like `place -> domain`, no note: it is about the place, not its currency (2026-12-06).
     assert "{{note}}" not in t["afmt"]
     # One way only: no card asks with the currency.
     assert not any("{{currency}}" in x["qfmt"] for x in build_model().templates)
+
+
+def test_the_currency_recordings_play_only_in_the_answer_line_of_the_currency_card():
+    from wif_deck.region import CURRENCY_ANSWER, FIELD_NAMES, build_model
+
+    assert FIELD_NAMES[-1] == "currencyAudio"                       # appended: no field moves
+    for t in build_model().templates:
+        assert "currencyAudio" not in t["qfmt"], t["name"]
+        assert ("currencyAudio" in t["afmt"]) is (t["name"] == "place -> currency"), t["name"]
+    back = build_model().templates[14]["afmt"]
+    assert '<div class="currency">' + CURRENCY_ANSWER + "</div>" in back
+    # The answer line where a currency is recorded, else the plain cell: never both, never neither (2026-12-06).
+    assert CURRENCY_ANSWER == ("{{#currencyAudio}}{{currencyAudio}}{{/currencyAudio}}"
+                               "{{^currencyAudio}}{{currency}}{{/currencyAudio}}")
+    fold = back.split('<details class="more">', 1)[1]
+    assert "currencyAudio" not in fold                              # never where autoplay would play it on every back

@@ -117,6 +117,11 @@ FIELD_NAMES = [
     "flagMeaning5",
     "emblemMeaning1",
     "emblemMeaning2",
+    # The currencies' answer line with their English recordings: the `currency` cell's currencies, each followed by
+    # its recording's `[sound:]` tag where it has one, one per distinct recording (ruled 2026-12-06). Shown in place
+    # of `currency` on the back of `place -> currency` only, never in the fold; empty where no currency of the cell
+    # is recorded. It fires no card.
+    "currencyAudio",
 ]
 
 # The suffix that turns an image field into the field holding its unmasked twin.
@@ -263,6 +268,10 @@ CAPITAL_AUDIO = "{{#capitalAudio}} {{capitalAudio}}{{/capitalAudio}}"
 # and `capitalEng`.
 PLACE_ENG_AUDIO = "{{#placeEngAudio}} {{placeEngAudio}}{{/placeEngAudio}}"
 CAPITAL_ENG_AUDIO = "{{#capitalEngAudio}} {{capitalEngAudio}}{{/capitalEngAudio}}"
+# The answer of `place -> currency`: the answer line, each button beside its own currency, where a currency of the
+# cell is recorded, else the plain cell (ruled 2026-12-06 by Jens Nordmark (@nordmarj)). A button after the whole
+# line would sit beside the wrong currency (`Indian rupee (INR) / Bhutanese ngultrum (BTN)`).
+CURRENCY_ANSWER = "{{#currencyAudio}}{{currencyAudio}}{{/currencyAudio}}{{^currencyAudio}}{{currency}}{{/currencyAudio}}"
 # A name with its recordings, as a front prints it.
 PLACE_NAMED = "{{placeEng}}" + PLACE_ENG_AUDIO + '<div class="native" data-eng="{{placeEng}}">{{placeOri}}' + PLACE_AUDIO + "</div>"
 # The place's country, said under a place named on the front, once the card is answered (`place -> capital`).
@@ -871,12 +880,14 @@ def _templates() -> list[dict[str, str]]:
     )
 
     # The currency, asked from the place, appended as ord 14 so no existing card's ord moves; one way only, as a
-    # currency is often shared (the euro by 36 countries and territories). Named and answered as `place -> domain`.
+    # currency is often shared (the euro by 36 countries and territories). Named and answered as `place -> domain`;
+    # the answer line with each recording beside its own currency where there is one (`CURRENCY_ANSWER`).
     templates.append(
         {
             "name": "place -> currency",
             "qfmt": _prompt("currency", "Currency of:", PLACE_NAMED),
-            "afmt": ("{{FrontSide}}" + PLACE_COUNTRY + '\n<hr id=answer>\n<div class="currency">{{currency}}</div>'
+            "afmt": ("{{FrontSide}}" + PLACE_COUNTRY + '\n<hr id=answer>\n<div class="currency">'
+                     + CURRENCY_ANSWER + '</div>'
                      + '\n{{#mem}}<div class="mem">{{mem}}</div>{{/mem}}'
                      + _more() + SOURCES),
         }
