@@ -122,6 +122,10 @@ FIELD_NAMES = [
     # of `currency` on the back of `place -> currency` only, never in the fold; empty where no currency of the cell
     # is recorded. It fires no card.
     "currencyAudio",
+    # The other places whose calling code is this one's too, by their English names (`Kazakhstan` on Russia's note,
+    # the shared code after a name where the note has several), empty where the code is the note's alone: what makes
+    # `calling code -> place` one-to-several with no special card (ruled 2026-12-06). It fires no card.
+    "callingCodeShared",
 ]
 
 # The suffix that turns an image field into the field holding its unmasked twin.
@@ -168,6 +172,7 @@ CSS = """
 .ipa { font-size: 17px; color: #666; }
 .domain { font-size: 34px; }
 .currency { font-size: 28px; }
+.callcode { font-size: 34px; }
 hr#answer { margin: 1em 0; border: none; border-top: 1px solid #ddd; }
 .capmap { position: relative; display: inline-block; max-width: 96%; line-height: 0; margin-top: 0.6em; }
 .card .capmap img { display: block; max-width: 100%; max-height: 62vh; }
@@ -888,6 +893,30 @@ def _templates() -> list[dict[str, str]]:
             "qfmt": _prompt("currency", "Currency of:", PLACE_NAMED),
             "afmt": ("{{FrontSide}}" + PLACE_COUNTRY + '\n<hr id=answer>\n<div class="currency">'
                      + CURRENCY_ANSWER + '</div>'
+                     + '\n{{#mem}}<div class="mem">{{mem}}</div>{{/mem}}'
+                     + _more() + SOURCES),
+        }
+    )
+
+    # The calling code both ways, appended as ords 15 and 16 so no existing card's ord moves (ruled 2026-12-06 by Jens
+    # Nordmark (@nordmarj)), named and answered as the domain cards. A code shared by several places (`+7` Russia and
+    # Kazakhstan) asks on each of their notes, and each back names the others (`callingCodeShared`): one code, several
+    # places, with no card of its own. The place's note on the place answer, as `domain -> place`; none on the code.
+    templates.append(
+        {
+            "name": "calling code -> place",
+            "qfmt": _prompt("callingCode", "Whose calling code?",
+                            '<div class="callcode">{{callingCode}}</div>\n' + COUNTRY_HINT),
+            "afmt": (_ANSWER_PLACE
+                     + '\n{{#callingCodeShared}}<div class="meta">Also: {{callingCodeShared}}</div>{{/callingCodeShared}}'
+                     + "\n" + MAP_XLINK + _more(map_shown=True) + SOURCES),
+        }
+    )
+    templates.append(
+        {
+            "name": "place -> calling code",
+            "qfmt": _prompt("callingCode", "Calling code of:", PLACE_NAMED),
+            "afmt": ("{{FrontSide}}" + PLACE_COUNTRY + '\n<hr id=answer>\n<div class="callcode">{{callingCode}}</div>'
                      + '\n{{#mem}}<div class="mem">{{mem}}</div>{{/mem}}'
                      + _more() + SOURCES),
         }

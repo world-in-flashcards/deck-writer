@@ -59,7 +59,7 @@ def test_the_region_fields_are_appended_never_inserted():
         "capitalCoord", "capitalDot", "placeAudio", "capitalAudio", "placeEngAudio", "capitalEngAudio",
         "questionMap", "mapCredit", "descCapital", "wifKey", "regionCode", "area",
         "flagMeaning1", "flagMeaning2", "flagMeaning3", "flagMeaning4", "flagMeaning5", "emblemMeaning1", "emblemMeaning2",
-        "currencyAudio",
+        "currencyAudio", "callingCodeShared",
     ]
     assert [f["name"] for f in build_model().fields] == FIELD_NAMES
 
@@ -69,7 +69,7 @@ def test_the_region_cards_in_their_ord_order():
     assert names == ["flag1 -> place", "flag2 -> place", "flag3 -> place", "emblem1 -> place", "emblem2 -> place",
                      "map -> place", "capital -> place", "place -> capital", "place -> flag", "place -> map",
                      "flag4 -> place", "flag5 -> place", "domain -> place", "place -> domain",
-                     "place -> currency"]
+                     "place -> currency", "calling code -> place", "place -> calling code"]
 
 
 # --- the writer ---------------------------------------------------------------------------------------------------

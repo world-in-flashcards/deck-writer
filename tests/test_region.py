@@ -347,7 +347,7 @@ def test_the_currency_card_is_ord_14_on_currency_one_way():
 def test_the_currency_recordings_play_only_in_the_answer_line_of_the_currency_card():
     from wif_deck.region import CURRENCY_ANSWER, FIELD_NAMES, build_model
 
-    assert FIELD_NAMES[-1] == "currencyAudio"                       # appended: no field moves
+    assert FIELD_NAMES[62] == "currencyAudio"                        # appended as field 63: no field moves
     for t in build_model().templates:
         assert "currencyAudio" not in t["qfmt"], t["name"]
         assert ("currencyAudio" in t["afmt"]) is (t["name"] == "place -> currency"), t["name"]
@@ -358,3 +358,32 @@ def test_the_currency_recordings_play_only_in_the_answer_line_of_the_currency_ca
                                "{{^currencyAudio}}{{currency}}{{/currencyAudio}}")
     fold = back.split('<details class="more">', 1)[1]
     assert "currencyAudio" not in fold                              # never where autoplay would play it on every back
+
+
+# --- the calling code cards of 2026-12-06 ----------------------------------------------------------------------------
+
+
+def test_the_calling_code_cards_are_ords_15_and_16_both_ways():
+    from wif_deck.region import FIELD_NAMES, MAP_XLINK, NATIVE_SAME_SCRIPT, PLACE_NAMED, build_model
+
+    assert FIELD_NAMES[-1] == "callingCodeShared"                    # appended: no field moves
+    templates = build_model().templates
+    assert len(templates) == 17
+    asks_place, asks_code = templates[15], templates[16]
+    assert (asks_place["name"], asks_code["name"]) == ("calling code -> place", "place -> calling code")
+    for t in (asks_place, asks_code):
+        assert t["qfmt"].startswith("{{#callingCode}}")
+        assert t["qfmt"].removesuffix(NATIVE_SAME_SCRIPT).endswith("{{/callingCode}}")
+    # The code asks for the place, the map under the answer, and names every other place of a shared code.
+    assert "{{callingCode}}" in asks_place["qfmt"] and "{{placeEng}}" not in asks_place["qfmt"]
+    assert MAP_XLINK in asks_place["afmt"]
+    shared = '{{#callingCodeShared}}<div class="meta">Also: {{callingCodeShared}}</div>{{/callingCodeShared}}'
+    assert asks_place["afmt"].index("<hr id=answer>") < asks_place["afmt"].index(shared)
+    # The shared places are only ever on that back: never on a front, and nowhere else.
+    for t in templates:
+        assert "callingCodeShared" not in t["qfmt"], t["name"]
+        assert ("callingCodeShared" in t["afmt"]) is (t is asks_place), t["name"]
+    # The place asks for the code, only on its back; like `place -> domain`, no note (2026-12-06).
+    assert PLACE_NAMED in asks_code["qfmt"] and "{{callingCode}}" not in asks_code["qfmt"]
+    assert asks_code["afmt"].index("<hr id=answer>") < asks_code["afmt"].index('<div class="callcode">{{callingCode}}</div>')
+    assert "{{note}}" not in asks_code["afmt"] and "{{note}}" in asks_place["afmt"]
