@@ -126,6 +126,11 @@ FIELD_NAMES = [
     # the shared code after a name where the note has several), empty where the code is the note's alone: what makes
     # `calling code -> place` one-to-several with no special card (ruled 2026-12-06). It fires no card.
     "callingCodeShared",
+    # What each currency of the `currency` cell is named after, where its own English Wikipedia article says so: one
+    # plain sentence per currency, in the cell's order, separated by `<br>` (ruled 2026-12-17). Shown under the answer
+    # of `place -> currency` and under the fold's Currency line only; empty where no currency of the cell has one. It
+    # fires no card.
+    "currencyOrigin",
 ]
 
 # The suffix that turns an image field into the field holding its unmasked twin.
@@ -172,6 +177,8 @@ CSS = """
 .ipa { font-size: 17px; color: #666; }
 .domain { font-size: 34px; }
 .currency { font-size: 28px; }
+.corigin { font-size: 15px; line-height: 1.35; color: #555; margin: 0.4em auto 0; max-width: 30em; }
+.mfact.corigin { margin-top: 0.1em; font-size: 14px; font-style: italic; }
 .callcode { font-size: 34px; }
 hr#answer { margin: 1em 0; border: none; border-top: 1px solid #ddd; }
 .capmap { position: relative; display: inline-block; max-width: 96%; line-height: 0; margin-top: 0.6em; }
@@ -203,6 +210,7 @@ details.src summary { cursor: pointer; }
 .nightMode .native, .night_mode .native { color: #cfcfcf; }
 .nightMode .meta, .night_mode .meta, .nightMode .ipa, .night_mode .ipa { color: #a8a8a8; }
 .nightMode .mem, .night_mode .mem { color: #c4c4c4; }
+.nightMode .corigin, .night_mode .corigin { color: #c4c4c4; }
 .nightMode .why, .night_mode .why { color: #d0d0d0; border-top-color: #444; }
 /* Links in the folds keep their contrast on the dark card (the inspection of 2026-11-22: about 1.5:1 where a client
    leaves the default blue). */
@@ -277,6 +285,10 @@ CAPITAL_ENG_AUDIO = "{{#capitalEngAudio}} {{capitalEngAudio}}{{/capitalEngAudio}
 # cell is recorded, else the plain cell (ruled 2026-12-06 by Jens Nordmark (@nordmarj)). A button after the whole
 # line would sit beside the wrong currency (`Indian rupee (INR) / Bhutanese ngultrum (BTN)`).
 CURRENCY_ANSWER = "{{#currencyAudio}}{{currencyAudio}}{{/currencyAudio}}{{^currencyAudio}}{{currency}}{{/currencyAudio}}"
+# What the currency is named after, under the answer of `place -> currency` and under the fold's Currency line, nowhere
+# else (ruled 2026-12-17 by Jens Nordmark (@nordmarj)): never in `mem`, which shows on every back, nor in `note`. A cell
+# of several currencies holds a sentence per currency, in the cell's order, each naming its own currency.
+CURRENCY_ORIGIN = '{{#currencyOrigin}}<div class="corigin">{{currencyOrigin}}</div>{{/currencyOrigin}}'
 # A name with its recordings, as a front prints it.
 PLACE_NAMED = "{{placeEng}}" + PLACE_ENG_AUDIO + '<div class="native" data-eng="{{placeEng}}">{{placeOri}}' + PLACE_AUDIO + "</div>"
 # The place's country, said under a place named on the front, once the card is answered (`place -> capital`).
@@ -354,7 +366,8 @@ _MORE_CODES = (
     '{{#iso3166_1Alpha2}}<div class="mfact">ISO 3166-1: {{iso3166_1Alpha2}} / {{iso3166_1Alpha3}} / '
     '{{iso3166_1Numeric}}</div>{{/iso3166_1Alpha2}}'
     '{{#iso3166_2}}<div class="mfact">ISO 3166-2: {{iso3166_2}}</div>{{/iso3166_2}}'
-    '{{#currency}}<div class="mfact">Currency: {{currency}}</div>{{/currency}}'
+    '{{#currency}}<div class="mfact">Currency: {{currency}}</div>'
+    '{{#currencyOrigin}}<div class="mfact corigin">{{currencyOrigin}}</div>{{/currencyOrigin}}{{/currency}}'
     '{{#callingCode}}<div class="mfact">Calling code: {{callingCode}}</div>{{/callingCode}}'
     '{{#ccTld}}<div class="mfact">Internet domain: {{ccTld}}</div>{{/ccTld}}')
 
@@ -886,13 +899,15 @@ def _templates() -> list[dict[str, str]]:
 
     # The currency, asked from the place, appended as ord 14 so no existing card's ord moves; one way only, as a
     # currency is often shared (the euro by 36 countries and territories). Named and answered as `place -> domain`;
-    # the answer line with each recording beside its own currency where there is one (`CURRENCY_ANSWER`).
+    # the answer line with each recording beside its own currency where there is one (`CURRENCY_ANSWER`), and under it
+    # what each currency is named after (`CURRENCY_ORIGIN`, 2026-12-17).
     templates.append(
         {
             "name": "place -> currency",
             "qfmt": _prompt("currency", "Currency of:", PLACE_NAMED),
             "afmt": ("{{FrontSide}}" + PLACE_COUNTRY + '\n<hr id=answer>\n<div class="currency">'
                      + CURRENCY_ANSWER + '</div>'
+                     + '\n' + CURRENCY_ORIGIN
                      + '\n{{#mem}}<div class="mem">{{mem}}</div>{{/mem}}'
                      + _more() + SOURCES),
         }

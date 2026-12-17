@@ -59,7 +59,7 @@ def test_the_region_fields_are_appended_never_inserted():
         "capitalCoord", "capitalDot", "placeAudio", "capitalAudio", "placeEngAudio", "capitalEngAudio",
         "questionMap", "mapCredit", "descCapital", "wifKey", "regionCode", "area",
         "flagMeaning1", "flagMeaning2", "flagMeaning3", "flagMeaning4", "flagMeaning5", "emblemMeaning1", "emblemMeaning2",
-        "currencyAudio", "callingCodeShared",
+        "currencyAudio", "callingCodeShared", "currencyOrigin",
     ]
     assert [f["name"] for f in build_model().fields] == FIELD_NAMES
 

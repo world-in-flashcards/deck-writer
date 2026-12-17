@@ -13,7 +13,7 @@ It is used by the World in Flashcards website's export and by the generator that
 - `wif_deck.package`: the writer. `Note`, `NoteType` and `Deck`, `write_package()`, and the pinned World in
   Flashcards deck ids. The same notes, media and timestamp always give a byte-identical file. It knows nothing about
   geography.
-- `wif_deck.region`: the `Region (World in Flashcards)` note type. Its 64 fields, card templates, CSS and click-card
+- `wif_deck.region`: the `Region (World in Flashcards)` note type. Its 65 fields, card templates, CSS and click-card
   scripts, under the pinned model id.
 - `wif_deck.markup`: the markup the templates expect in a field (the stacked map, the capital dot's class, the
   caption's level label, the click card's fingertip), so a field is written to match its template.

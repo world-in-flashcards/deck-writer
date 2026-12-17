@@ -5,6 +5,7 @@ installed, and skip otherwise.
 """
 
 import json
+import re
 
 from wif_deck.region import MODEL_ID, _templates
 
@@ -366,7 +367,7 @@ def test_the_currency_recordings_play_only_in_the_answer_line_of_the_currency_ca
 def test_the_calling_code_cards_are_ords_15_and_16_both_ways():
     from wif_deck.region import FIELD_NAMES, MAP_XLINK, NATIVE_SAME_SCRIPT, PLACE_NAMED, build_model
 
-    assert FIELD_NAMES[-1] == "callingCodeShared"                    # appended: no field moves
+    assert FIELD_NAMES[63] == "callingCodeShared"                    # appended as field 64: no field moves
     templates = build_model().templates
     assert len(templates) == 17
     asks_place, asks_code = templates[15], templates[16]
@@ -387,3 +388,28 @@ def test_the_calling_code_cards_are_ords_15_and_16_both_ways():
     assert PLACE_NAMED in asks_code["qfmt"] and "{{callingCode}}" not in asks_code["qfmt"]
     assert asks_code["afmt"].index("<hr id=answer>") < asks_code["afmt"].index('<div class="callcode">{{callingCode}}</div>')
     assert "{{note}}" not in asks_code["afmt"] and "{{note}}" in asks_place["afmt"]
+
+
+# --- the currency's name origin of 2026-12-17 ------------------------------------------------------------------------
+
+
+def test_the_currency_origin_is_field_65_under_the_currency_answer_and_the_folds_currency_line_only():
+    from wif_deck.region import CURRENCY_ANSWER, CURRENCY_ORIGIN, FIELD_NAMES, build_model
+
+    assert FIELD_NAMES[64] == "currencyOrigin" and len(FIELD_NAMES) == 65   # appended as field 65: no field moves
+    assert CURRENCY_ORIGIN == '{{#currencyOrigin}}<div class="corigin">{{currencyOrigin}}</div>{{/currencyOrigin}}'
+    fold_line = ('{{#currency}}<div class="mfact">Currency: {{currency}}</div>'
+                 '{{#currencyOrigin}}<div class="mfact corigin">{{currencyOrigin}}</div>{{/currencyOrigin}}{{/currency}}')
+    for t in build_model().templates:
+        assert "currencyOrigin" not in t["qfmt"], t["name"]           # never on a front: it would give the answer
+        before, fold = (t["afmt"].split('<details class="more">', 1) + [""])[:2]
+        if fold:
+            assert fold.count("{{currencyOrigin}}") == 1 and fold_line in fold, t["name"]
+        # Outside the fold only the currency card's answer shows it, never inside `mem` or `note`.
+        assert before.count("{{currencyOrigin}}") == (t["name"] == "place -> currency"), t["name"]
+        for section in ("mem", "note"):
+            for part in re.findall(r"\{\{#%s\}\}.*?\{\{/%s\}\}" % (section, section), t["afmt"], flags=re.S):
+                assert "currencyOrigin" not in part, t["name"]
+    back = build_model().templates[14]["afmt"]
+    answer = '<div class="currency">' + CURRENCY_ANSWER + "</div>"
+    assert back.index("<hr id=answer>") < back.index(answer) < back.index(CURRENCY_ORIGIN) < back.index("{{#mem}}")
